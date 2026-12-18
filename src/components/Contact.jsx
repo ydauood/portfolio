@@ -1,115 +1,162 @@
-import React, { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import React from 'react';
+import { motion } from 'framer-motion';
 import { BiLogoGmail } from 'react-icons/bi';
-import { BsGithub } from 'react-icons/bs';
-import { IoLogoLinkedin, IoLogoTwitter } from 'react-icons/io5';
 import { IoMdMail } from "react-icons/io";
 import { FaPhone } from "react-icons/fa6";
+import { BsGithub } from "react-icons/bs";
+import { TbArrowUpRight } from "react-icons/tb";
+import PhoneLink from "./PhoneLink";
+import { gmailUrl } from "../utils/contact";
+import { ease, rise, stagger } from "../utils/motion";
+
+const fields = [
+  { name: 'name', label: 'Your name', type: 'text', required: true },
+  { name: 'email', label: 'Email', type: 'email', required: true },
+  { name: 'website', label: 'Your website (If exists)', type: 'text' },
+  { name: 'message', label: 'How can I help?', Field: 'textarea', required: true },
+];
+
+const details = [
+  { Icon: IoMdMail, label: 'Email', value: 'dauoodyaseen@gmail.com', href: gmailUrl() },
+  { Icon: FaPhone, label: 'Phone', value: '+92 332 8553909', Link: PhoneLink },
+];
 
 export default function Contact() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.2 });
+  // shortcut: opens Gmail with the message filled in, switch to a form service when messages must send from the page
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const subject = `Portfolio message from ${data.get('name')}`;
+    const body = `${data.get('message')}\n\nName: ${data.get('name')}\nEmail: ${data.get('email')}\nWebsite: ${data.get('website') || '-'}`;
+    window.open(gmailUrl(subject, body), '_blank', 'noopener');
+  };
 
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0 }}
-      animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-      transition={{ duration: 0.8 }}
-      className='lg:my-16 lg:px-28 my-8 px-5'
-      id='contact'
-    >
-      <motion.h2
-        initial={{ y: -50, opacity: 0 }}
-        animate={isInView ? { y: 0, opacity: 1 } : { opacity: 0 }}
-        transition={{ duration: 0.8 }}
-        className='text-2xl lg:text-4xl text-center'
-      >
-        Contact <span className='font-extrabold'>Me</span>
-      </motion.h2>
-
-      <div className='flex justify-between items-center mt-8 lg:mt-16 flex-col lg:flex-row'>
+    <div className='lg:my-16 lg:px-28 my-8 px-5' id='contact'>
+      <motion.div variants={stagger(0.15)} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+        <motion.h2 variants={rise} className='text-2xl lg:text-4xl text-center'>
+          Contact <span className='font-extrabold'>Me</span>
+        </motion.h2>
         <motion.div
-          initial={{ x: -50, opacity: 0 }}
-          animate={isInView ? { x: 0, opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: 0.8 }}
-          className='lg:w-[40%]'
+          aria-hidden="true"
+          variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1, transition: { duration: 0.8, ease } } }}
+          className="h-[2px] w-24 bg-black mx-auto mt-4"
+        />
+      </motion.div>
+
+      <div className='flex justify-between items-center gap-12 lg:gap-20 mt-8 lg:mt-16 flex-col-reverse lg:flex-row'>
+        <motion.div
+          className='relative w-full lg:w-1/2'
+          variants={stagger(0.1)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
         >
-          <form className='w-full space-y-3 lg:space-y-5'>
-            <input className='border-2 px-5 py-3 border-black rounded placeholder:text-[#71717A] text-sm w-full' type="text" placeholder='Your name' required />
-            <input className='border-2 px-5 py-3 border-black rounded placeholder:text-[#71717A] text-sm w-full' type="email" placeholder='Email' required />
-            <input className='border-2 px-5 py-3 border-black rounded placeholder:text-[#71717A] text-sm w-full' type="text" placeholder='Your website (If exists)' />
-            <textarea className='resize-none border-2 px-5 py-3 h-32 border-black placeholder:text-[#71717A]  rounded text-sm w-full' placeholder='How can I help?*'></textarea>
+          <motion.div
+            aria-hidden="true"
+            className="absolute inset-0 rounded-2xl bg-black"
+            variants={{
+              hidden: { opacity: 0, x: 0, y: 0 },
+              visible: { opacity: 1, x: 10, y: 10, transition: { duration: 0.7, delay: 0.4, ease } },
+            }}
+          />
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0 }}
-              transition={{ duration: 0.8 }}
-              className='flex justify-between gap-3 lg:gap-5 flex-col lg:flex-row'
-            >
-              <motion.button
-                whileHover={{ scale: 1.05 }}
+          <motion.form
+            variants={{ hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease, staggerChildren: 0.1, delayChildren: 0.2 } } }}
+            onSubmit={handleSubmit}
+            className='relative space-y-5 rounded-2xl border-2 border-black bg-white p-5 lg:p-8'
+          >
+            {fields.map(({ name, label, required, Field = 'input', ...props }) => (
+              <motion.div key={name} variants={rise} className='relative'>
+                <Field
+                  {...props}
+                  id={`contact-${name}`}
+                  name={name}
+                  required={required}
+                  placeholder=" "
+                  className={`peer block w-full rounded-lg border-2 border-black bg-white px-4 py-3.5 text-sm outline-none transition-shadow duration-300 focus:shadow-[4px_4px_0_0_#000] ${Field === 'textarea' ? 'h-32 resize-none' : ''}`}
+                />
+                <label
+                  htmlFor={`contact-${name}`}
+                  className='pointer-events-none absolute left-3 top-0 -translate-y-1/2 bg-white px-1 text-xs font-semibold text-black transition-all duration-200 peer-placeholder-shown:top-6 peer-placeholder-shown:text-sm peer-placeholder-shown:font-normal peer-placeholder-shown:text-[#71717A] peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-focus:text-black'
+                >
+                  {label}{required && ' *'}
+                </label>
+              </motion.div>
+            ))}
+
+            <motion.div variants={rise} className='flex items-center justify-between gap-4 flex-wrap'>
+              <button
                 type='submit'
-                className='bg-black justify-center w-fit lg:w-auto lg:flex-1 hover:shadow-lg text-white px-3 py-2 rounded flex items-center gap-x-3 font-medium'
+                className='group relative flex-1 min-w-44 overflow-hidden rounded-lg border-2 border-black bg-black px-5 py-3 font-medium text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
               >
-                Get In Touch
-              </motion.button>
+                <span aria-hidden="true" className='absolute inset-0 bg-white origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100' />
+                <span className='relative flex items-center justify-center gap-2 transition-colors duration-300 group-hover:text-black'>
+                  Get In Touch
+                  <TbArrowUpRight size={20} aria-hidden="true" className='transition-transform duration-300 group-hover:rotate-45' />
+                </span>
+              </button>
 
-              <div className='flex items-center gap-x-2 lg:gap-x-5'>
-                {[BiLogoGmail, IoLogoLinkedin, IoLogoTwitter, BsGithub].map((Icon, index) => (
-                  <motion.a
-                    key={index}
-                    href="#"
-                    className="bg-white p-2 lg:p-3 rounded border-2 border-black"
+              <div className='flex items-center gap-x-3'>
+                {[
+                  { Icon: BiLogoGmail, href: gmailUrl(), label: 'Email' },
+                  { Icon: FaPhone, label: 'Phone', Link: PhoneLink },
+                  { Icon: BsGithub, href: 'https://github.com/ydauood', label: 'GitHub' },
+                ].map(({ Icon, href, label, Link = motion.a }) => (
+                  <Link
+                    key={label}
+                    href={href}
+                    aria-label={label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-white p-3 rounded-lg border-2 border-black"
                     whileHover={{ scale: 1.1, backgroundColor: "#000", color: "#fff" }}
                     whileTap={{ scale: 0.9 }}
                   >
-                    <Icon className="w-4 h-4 lg:w-5 lg:h-5" />
-                  </motion.a>
+                    <Icon className="w-5 h-5" />
+                  </Link>
                 ))}
               </div>
             </motion.div>
-          </form>
+          </motion.form>
         </motion.div>
 
         <motion.div
-          initial={{ x: 50, opacity: 0 }}
-          animate={isInView ? { x: 0, opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: 0.8 }}
-          className='lg:w-1/2'
+          className='w-full lg:w-1/2'
+          variants={stagger(0.12)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
         >
-          <div className='font-extrabold text-2xl lg:text-5xl mt-5 lg:mt-0 space-y-1 lg:space-y-3'>
-            <h2>Let's <span className='text-white' style={{ WebkitTextStroke: '1px black' }}>talk</span> for</h2>
-            <h2>Something special</h2>
+          <div className='font-extrabold text-3xl lg:text-5xl space-y-1 lg:space-y-3'>
+            <motion.h3 variants={rise}>
+              Let&apos;s <span className='text-white transition-colors duration-500 hover:text-black' style={{ WebkitTextStroke: '1px black' }}>talk</span> for
+            </motion.h3>
+            <motion.h3 variants={rise}>Something special</motion.h3>
           </div>
 
-          <p className='text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-6'>I seek to push the limits of creativity to create high-engaging, user-friendly, and memorable interactive experiences.</p>
+          <motion.p variants={rise} className='text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-6'>I seek to push the limits of creativity to create high-engaging, user-friendly, and memorable interactive experiences.</motion.p>
 
-          <div className='font-semibold text-sm lg:text-xl flex flex-col mt-6 gap-2 lg:gap-4'>
-            <motion.a
-              whileHover={{ x: 5 }}
-              className='flex items-center gap-2 group'
-              href="mailto:Youremail@gmail.com"
-            >
-              <span className='border-2 transition-all border-transparent group-hover:border-black rounded-full p-1'>
-                <IoMdMail className="w-4 h-4 lg:w-5 lg:h-5" />
-              </span>
-              Youremail@gmail.com
-            </motion.a>
-
-            <motion.a
-              whileHover={{ x: 5 }}
-              className='flex items-center gap-2 group'
-              href="tele:1234567890"
-            >
-              <span className='border-2 transition-all border-transparent group-hover:border-black rounded-full p-[5px]'>
-                <FaPhone className="w-3 h-3 lg:w-4 lg:h-4" />
-              </span>
-              1234567890
-            </motion.a>
-          </div>
+          <ul className='mt-6 lg:mt-8 space-y-4'>
+            {details.map(({ Icon, label, value, href, Link = motion.a }) => (
+              <motion.li key={label} variants={rise}>
+                <Link href={href} target="_blank" rel="noopener noreferrer" whileHover={{ x: 8 }} className='group block rounded-xl'>
+                  <span className='relative flex items-center gap-4 overflow-hidden rounded-xl border-2 border-black bg-white p-3 lg:p-4'>
+                    <span aria-hidden="true" className='absolute inset-0 bg-black origin-left scale-x-0 transition-transform duration-300 ease-out group-hover:scale-x-100' />
+                    <span aria-hidden="true" className='relative grid place-items-center shrink-0 w-11 h-11 rounded-lg bg-black text-white transition-colors duration-300 group-hover:bg-white group-hover:text-black'>
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    <span className='relative min-w-0 transition-colors duration-300 group-hover:text-white'>
+                      <span className='block text-xs text-[#71717A] transition-colors duration-300 group-hover:text-[#D4D4D8]'>{label}</span>
+                      <span className='block font-semibold text-sm lg:text-lg break-words'>{value}</span>
+                    </span>
+                  </span>
+                </Link>
+              </motion.li>
+            ))}
+          </ul>
         </motion.div>
       </div>
-    </motion.div>
+    </div>
   );
 }

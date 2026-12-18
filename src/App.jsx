@@ -1,4 +1,5 @@
 import React from 'react'
+import { MotionConfig } from 'framer-motion'
 import Home from './pages/Home'
 import Skills from './components/Skills'
 import Navbar from './components/Navbar'
@@ -10,16 +11,18 @@ import CustomCursor from './utils/CursorAnimation'
 
 export default function App() {
   return (
-    <div className='font-sora scroll-smooth overflow-x-hidden'>
-      <CustomCursor/>
-      <Navbar />
-      <Home />
-      <Skills />
-      <About />
-      <Projects />
-      <Contact />
+    <MotionConfig reducedMotion="user">
+      <div className='bg-white font-sora scroll-smooth overflow-x-hidden'>
+        <CustomCursor/>
+        <Navbar />
+        <Home />
+        <Skills />
+        <About />
+        <Projects />
+        <Contact />
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </MotionConfig>
   )
 }
